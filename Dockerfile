@@ -25,6 +25,9 @@ RUN pnpm prisma:generate && pnpm build
 # Runtime stage: start from plain alpine node (no corepack/pnpm needed)
 FROM node:22.23.4-alpine AS runtime
 
+# Pick up Alpine security fixes published after the base image was built.
+RUN apk upgrade --no-cache
+
 WORKDIR /app
 
 ARG GIT_COMMIT
