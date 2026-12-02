@@ -402,6 +402,30 @@ describe("GET /api/network_limits", () => {
     expect((await res.json()).rpc_url).toBe(TESTNET_DEFAULT_RPC_URL);
   });
 
+  // URL schemes are case-insensitive (RFC 3986 §3.1), and main accepted any
+  // case. Guard against an exact-case "https://" prefix check sneaking back.
+  test.each([
+    "HTTPS://mainnet.sorobanrpc.com",
+    "Https://mainnet.sorobanrpc.com",
+  ])("🟢uppercase_https_scheme_is_accepted: %s", async rpcUrl => {
+    const res = await get(
+      `?network=mainnet&rpc_url=${encodeURIComponent(rpcUrl)}`,
+    );
+
+    expect(res.status).toBe(200);
+    expect((await res.json()).rpc_url).toBe("https://mainnet.sorobanrpc.com");
+  });
+
+  test("🔴uppercase_http_scheme_returns_400", async () => {
+    const res = await get(
+      `?network=mainnet&rpc_url=${encodeURIComponent("HTTP://mainnet.sorobanrpc.com")}`,
+    );
+
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.issues[0].path).toBe("rpc_url");
+  });
+
   test("🔴non_https_rpc_url_returns_400", async () => {
     const res = await get(
       `?network=mainnet&rpc_url=${encodeURIComponent("http://mainnet.sorobanrpc.com")}`,

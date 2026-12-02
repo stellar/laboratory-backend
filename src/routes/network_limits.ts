@@ -38,7 +38,7 @@ const requestQuerySchema = z
       }
       return;
     }
-    if (network !== "testnet" && !rpc_url.startsWith("https://")) {
+    if (network !== "testnet" && !/^https:\/\//i.test(rpc_url)) {
       ctx.addIssue({
         code: "custom",
         path: ["rpc_url"],
