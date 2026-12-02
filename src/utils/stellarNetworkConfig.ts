@@ -1,5 +1,6 @@
 import { Networks, rpc, xdr } from "@stellar/stellar-sdk";
 
+import { Env } from "../config/env";
 import { normalizeHttpsUrl } from "../helpers/normalizeHttpsUrl";
 import { NetworkLimits } from "../types/network_settings";
 import { HttpError } from "./error";
@@ -237,19 +238,23 @@ export class StellarNetworkConfigService {
     network: NetworkName,
     expected: NetworkPassphrase,
   ): void {
-    const deploymentPassphrase = process.env.NETWORK_PASSPHRASE?.trim();
+    let deploymentPassphrase: string;
 
-    if (!deploymentPassphrase) {
+    try {
+      deploymentPassphrase = Env.networkPassphrase;
+    } catch (err) {
       // The controller logs every 5xx as a misconfiguration.
-      throw new HttpError("Deployment NETWORK_PASSPHRASE is not set", 500);
+      throw new HttpError(
+        `Deployment misconfigured: ${(err as Error).message}`,
+        500,
+      );
     }
 
     if (deploymentPassphrase !== expected) {
       const serving =
         NETWORK_NAME_BY_PASSPHRASE[deploymentPassphrase as NetworkPassphrase];
       throw new HttpError(
-        `This deployment serves ${serving ?? `an unrecognized network ("${deploymentPassphrase}")`}, ` +
-          `but network=${network} was requested.`,
+        `This deployment serves ${serving}, but network=${network} was requested.`,
         400,
       );
     }

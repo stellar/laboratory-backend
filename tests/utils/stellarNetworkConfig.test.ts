@@ -146,7 +146,9 @@ describe("StellarNetworkConfigService (RPC URL handling)", () => {
           }),
         500,
       );
-      expect(err.message).toMatch(/NETWORK_PASSPHRASE is not set/);
+      expect(err.message).toMatch(
+        /Deployment misconfigured: Missing required environment variable: NETWORK_PASSPHRASE/,
+      );
     });
 
     it("rejects a request naming another network than the deployment with a 400", () => {
@@ -163,7 +165,7 @@ describe("StellarNetworkConfigService (RPC URL handling)", () => {
       );
     });
 
-    it("names an unrecognized deployment passphrase instead of a network", () => {
+    it("rejects with a 500 when NETWORK_PASSPHRASE is not a known network", () => {
       process.env.NETWORK_PASSPHRASE = "Standalone Network ; February 2017";
       const err = expectHttpError(
         () =>
@@ -171,10 +173,11 @@ describe("StellarNetworkConfigService (RPC URL handling)", () => {
             ...mainnet,
             rpcUrl: allowlisted,
           }),
-        400,
+        500,
       );
-      expect(err.message).toContain("an unrecognized network");
-      expect(err.message).toContain("network=mainnet was requested");
+      expect(err.message).toContain(
+        'Deployment misconfigured: Invalid NETWORK_PASSPHRASE: "Standalone Network ; February 2017"',
+      );
     });
 
     it("runs before the testnet rpc_url check", () => {

@@ -361,7 +361,9 @@ describe("GET /api/network_limits", () => {
 
     expect(res.status).toBe(500);
     const body = await res.json();
-    expect(body.error).toMatch(/NETWORK_PASSPHRASE is not set/);
+    expect(body.error).toMatch(
+      /Deployment misconfigured: Missing required environment variable: NETWORK_PASSPHRASE/,
+    );
   });
 
   test("🔴request_for_another_network_than_the_deployment_returns_400", async () => {

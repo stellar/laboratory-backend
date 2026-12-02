@@ -161,13 +161,39 @@ describe("Env", () => {
   });
 
   describe("networkPassphrase", () => {
-    test("🟢defaults_to_testnet_when_missing", () => {
+    test("🔴throws_when_missing", () => {
       delete process.env.NETWORK_PASSPHRASE;
-      expect(Env.networkPassphrase).toBe(Networks.TESTNET);
+      expect(() => Env.networkPassphrase).toThrow(
+        "Missing required environment variable: NETWORK_PASSPHRASE",
+      );
+    });
+
+    test("🔴throws_when_whitespace_only", () => {
+      process.env.NETWORK_PASSPHRASE = "   ";
+      expect(() => Env.networkPassphrase).toThrow(
+        "Missing required environment variable: NETWORK_PASSPHRASE",
+      );
+    });
+
+    test("🔴throws_when_unknown", () => {
+      process.env.NETWORK_PASSPHRASE = "Standalone Network ; February 2017";
+      expect(() => Env.networkPassphrase).toThrow(
+        'Invalid NETWORK_PASSPHRASE: "Standalone Network ; February 2017"',
+      );
     });
 
     test("🟢returns_value_when_set", () => {
       process.env.NETWORK_PASSPHRASE = Networks.PUBLIC;
+      expect(Env.networkPassphrase).toBe(Networks.PUBLIC);
+    });
+
+    test("🟢accepts_testnet", () => {
+      process.env.NETWORK_PASSPHRASE = Networks.TESTNET;
+      expect(Env.networkPassphrase).toBe(Networks.TESTNET);
+    });
+
+    test("🟢trims_whitespace", () => {
+      process.env.NETWORK_PASSPHRASE = `  ${Networks.PUBLIC}  `;
       expect(Env.networkPassphrase).toBe(Networks.PUBLIC);
     });
   });
