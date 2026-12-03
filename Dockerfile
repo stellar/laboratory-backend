@@ -42,7 +42,7 @@ COPY prisma ./prisma
 
 # creds.json is NOT included in the image - it must be mounted at runtime
 #  - For docker-compose: mounted as volume
-#  - For Kubernetes: mounted as secret
+#  - For Kubernetes: not needed; Workload Identity provides credentials
 
 EXPOSE 3000
 

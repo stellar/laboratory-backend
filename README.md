@@ -61,9 +61,10 @@ reachable PostgreSQL instance.
 
 **Mode B: Cloud SQL Connector with IAM**
 Used when `DATABASE_URL` is not set. Required env vars:
-`DB_NAME`, `POSTGRES_CONNECTION_NAME`, `POSTGRES_IAM_USER`,
-`GOOGLE_APPLICATION_CREDENTIALS`. The app uses Google Cloud credentials to
-authenticate via IAM and opens a Unix socket locally to reach Cloud SQL.
+`DB_NAME`, `POSTGRES_CONNECTION_NAME`, `POSTGRES_IAM_USER`. The app uses Google
+Cloud credentials to authenticate via IAM and opens a Unix socket locally to
+reach Cloud SQL. Locally, point `GOOGLE_APPLICATION_CREDENTIALS` at a
+`creds.json`; in GKE, Workload Identity provides the credentials instead.
 
 **Mode C: Local Cloud SQL Proxy + direct URL**
 You can run `cloud-sql-proxy` locally, then set `DATABASE_URL` to point at that
@@ -92,7 +93,7 @@ credentials and a local Unix socket.
    - `DB_NAME` - PostgreSQL database name
    - `POSTGRES_CONNECTION_NAME` - Cloud SQL instance connection name
    - `POSTGRES_IAM_USER` - IAM database user email
-   - `GOOGLE_APPLICATION_CREDENTIALS` - Path to `creds.json` (e.g., `./creds.json`)
+   - `GOOGLE_APPLICATION_CREDENTIALS` - Path to `creds.json` (e.g., `./creds.json`). Local only.
    - `GOOGLE_CLOUD_SQL_IP_TYPE` - (optional) IP type for the connector: `PUBLIC`, `PRIVATE`, or `PSC`. Default: `PRIVATE`.
 3. Ensure `DATABASE_URL` is NOT set.
 
@@ -292,7 +293,7 @@ prisma/
 | `DB_NAME`                        | Mode B   | -                                | PostgreSQL database name                                                                                  |
 | `POSTGRES_CONNECTION_NAME`       | Mode B   | -                                | Cloud SQL instance connection name                                                                        |
 | `POSTGRES_IAM_USER`              | Mode B   | -                                | IAM database user email                                                                                   |
-| `GOOGLE_APPLICATION_CREDENTIALS` | Mode B   | -                                | Path to service account credentials file                                                                  |
+| `GOOGLE_APPLICATION_CREDENTIALS` | Mode B   | -                                | Path to service account credentials file. Local only: in GKE, Workload Identity provides credentials.     |
 | `GOOGLE_CLOUD_SQL_IP_TYPE`       | No       | `PRIVATE`                        | Cloud SQL IP type: `PUBLIC`, `PRIVATE`, or `PSC`                                                          |
 | `SENTRY_DSN`                     | No       | -                                | Sentry DSN for error monitoring (leave empty to disable)                                                  |
 | `CURSOR_SIGNING_KEY`             | No       | -                                | HMAC-SHA256 key for signing pagination cursors, see [Cursor signing key](#cursor-signing-key)             |
