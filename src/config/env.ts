@@ -84,7 +84,13 @@ class Env {
   }
 
   static get networkPassphrase() {
-    return this.optionalString("NETWORK_PASSPHRASE") ?? Networks.TESTNET;
+    const passphrase = this.requiredString("NETWORK_PASSPHRASE");
+    if (passphrase !== Networks.TESTNET && passphrase !== Networks.PUBLIC) {
+      throw new Error(
+        `Invalid NETWORK_PASSPHRASE: "${passphrase}". Expected "${Networks.PUBLIC}" or "${Networks.TESTNET}".`,
+      );
+    }
+    return passphrase;
   }
 
   static get horizonUrl() {

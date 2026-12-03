@@ -129,6 +129,11 @@ async function startServer() {
         "⚠️ CURSOR_SIGNING_KEY is not set — pagination cursors are unsigned",
       );
     }
+    // Reading the getter validates it: throws if unset or not pubnet/testnet.
+    logger.info(
+      { networkPassphrase: Env.networkPassphrase },
+      "Serving network",
+    );
   } catch (error) {
     Sentry.captureException(error);
     await Sentry.flush(2000);
