@@ -276,12 +276,31 @@ describe("GET /api/network_limits", () => {
     expect(body.issues[0].message).toBe("rpc_url is required");
   });
 
-  test("🔴empty_rpc_url_returns_400", async () => {
-    const res = await get("?network=mainnet&rpc_url=");
+  // A blank rpc_url (as a form sends for an empty field) is treated as missing,
+  // so it gets the same "required" message rather than "must be a valid URL".
+  test.each(["", "%20%20"])(
+    "🔴blank_rpc_url_on_mainnet_returns_400_required: %j",
+    async rpcUrl => {
+      const res = await get(`?network=mainnet&rpc_url=${rpcUrl}`);
 
-    expect(res.status).toBe(400);
-    expect((await res.json()).issues[0].path).toBe("rpc_url");
-  });
+      expect(res.status).toBe(400);
+      const body = await res.json();
+      expect(body.issues[0].path).toBe("rpc_url");
+      expect(body.issues[0].message).toBe("rpc_url is required");
+    },
+  );
+
+  test.each(["", "%20%20"])(
+    "🟢blank_rpc_url_on_testnet_falls_back_to_the_sdf_rpc: %j",
+    async rpcUrl => {
+      process.env.NETWORK_PASSPHRASE = TESTNET_PASSPHRASE;
+
+      const res = await get(`?network=testnet&rpc_url=${rpcUrl}`);
+
+      expect(res.status).toBe(200);
+      expect((await res.json()).rpc_url).toBe(TESTNET_DEFAULT_RPC_URL);
+    },
+  );
 
   test("🔴missing_network_returns_400", async () => {
     const res = await get(

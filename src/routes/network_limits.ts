@@ -19,13 +19,16 @@ const requestQuerySchema = z
           ? "network is required"
           : `network must be one of: ${NETWORK_NAMES.join(", ")}`,
     }),
-    rpc_url: z
-      .url({
-        protocol: /^https?$/,
-        error: "rpc_url must be a valid URL",
-      })
-      .max(2048, "rpc_url must be at most 2048 characters long")
-      .optional(),
+    rpc_url: z.preprocess(
+      v => (typeof v === "string" && v.trim() === "" ? undefined : v),
+      z
+        .url({
+          protocol: /^https?$/,
+          error: "rpc_url must be a valid URL",
+        })
+        .max(2048, "rpc_url must be at most 2048 characters long")
+        .optional(),
+    ),
   })
   .superRefine(({ network, rpc_url }, ctx) => {
     if (rpc_url === undefined) {
