@@ -290,10 +290,10 @@ prisma/
 | `RPC_URL`                        | No       | -                                | Stellar Soroban RPC URL                                                                                   |
 | `DATABASE_URL`                   | Mode A/C | -                                | PostgreSQL connection string for direct connection                                                        |
 | `STATEMENT_TIMEOUT_MS`           | No       | `45000`                          | PostgreSQL `statement_timeout` in milliseconds (1-100000)                                                 |
-| `DB_NAME`                        | Mode B   | -                                | PostgreSQL database name                                                                                  |
-| `POSTGRES_CONNECTION_NAME`       | Mode B   | -                                | Cloud SQL instance connection name                                                                        |
-| `POSTGRES_IAM_USER`              | Mode B   | -                                | IAM database user email                                                                                   |
-| `GOOGLE_APPLICATION_CREDENTIALS` | Mode B   | -                                | Path to service account credentials file. Local only: in GKE, Workload Identity provides credentials.     |
+| `DB_NAME`                        | No       | -                                | PostgreSQL database name                                                                                  |
+| `POSTGRES_CONNECTION_NAME`       | No       | -                                | Cloud SQL instance connection name                                                                        |
+| `POSTGRES_IAM_USER`              | No       | -                                | IAM database user email                                                                                   |
+| `GOOGLE_APPLICATION_CREDENTIALS` | No       | -                                | Path to service account credentials file. Local only: in GKE, Workload Identity provides credentials.     |
 | `GOOGLE_CLOUD_SQL_IP_TYPE`       | No       | `PRIVATE`                        | Cloud SQL IP type: `PUBLIC`, `PRIVATE`, or `PSC`                                                          |
 | `SENTRY_DSN`                     | No       | -                                | Sentry DSN for error monitoring (leave empty to disable)                                                  |
 | `CURSOR_SIGNING_KEY`             | No       | -                                | HMAC-SHA256 key for signing pagination cursors, see [Cursor signing key](#cursor-signing-key)             |
