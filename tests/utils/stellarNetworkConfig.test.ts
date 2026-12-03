@@ -1,10 +1,8 @@
 import { Networks } from "@stellar/stellar-sdk";
 
 import { HttpError } from "../../src/utils/error";
-import {
-  DEFAULT_TESTNET_RPC_URL,
-  StellarNetworkConfigService,
-} from "../../src/utils/stellarNetworkConfig";
+import { DEFAULT_TESTNET_RPC_URL } from "../../src/utils/stellarLedger";
+import { StellarNetworkConfigService } from "../../src/utils/stellarNetworkConfig";
 
 // The service keys its module-level cache off the normalized `rpcUrl` it
 // stores, so asserting on that field is the most direct way to prove that two
@@ -146,9 +144,8 @@ describe("StellarNetworkConfigService (RPC URL handling)", () => {
           }),
         500,
       );
-      expect(err.message).toMatch(
-        /Deployment misconfigured: Missing required environment variable: NETWORK_PASSPHRASE/,
-      );
+      expect(err.message).toBe("Deployment misconfigured");
+      expect(err.message).not.toContain("NETWORK_PASSPHRASE");
     });
 
     it("rejects a request naming another network than the deployment with a 400", () => {
@@ -175,9 +172,9 @@ describe("StellarNetworkConfigService (RPC URL handling)", () => {
           }),
         500,
       );
-      expect(err.message).toContain(
-        'Deployment misconfigured: Invalid NETWORK_PASSPHRASE: "Standalone Network ; February 2017"',
-      );
+      // The configured value must not leak into the response body.
+      expect(err.message).toBe("Deployment misconfigured");
+      expect(err.message).not.toContain("Standalone Network");
     });
 
     it("runs before the testnet rpc_url check", () => {

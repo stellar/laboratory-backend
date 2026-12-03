@@ -380,9 +380,23 @@ describe("GET /api/network_limits", () => {
 
     expect(res.status).toBe(500);
     const body = await res.json();
-    expect(body.error).toMatch(
-      /Deployment misconfigured: Missing required environment variable: NETWORK_PASSPHRASE/,
+    expect(body.error).toBe("Deployment misconfigured");
+  });
+
+  test("🔴unknown_network_passphrase_returns_500_misconfiguration", async () => {
+    // A set-but-unrecognized value (e.g. a typo or a private network) is just
+    // as much a misconfiguration as an unset one.
+    process.env.NETWORK_PASSPHRASE = "Some Private Network ; 2026";
+
+    const res = await get(
+      `?network=mainnet&rpc_url=${encodeURIComponent("https://mainnet.sorobanrpc.com")}`,
     );
+
+    expect(res.status).toBe(500);
+    const body = await res.json();
+    // The configured value must not be echoed back to the caller.
+    expect(body.error).toBe("Deployment misconfigured");
+    expect(JSON.stringify(body)).not.toContain("Some Private Network");
   });
 
   test("🔴request_for_another_network_than_the_deployment_returns_400", async () => {

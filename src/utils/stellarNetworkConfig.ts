@@ -5,6 +5,7 @@ import { normalizeHttpsUrl } from "../helpers/normalizeHttpsUrl";
 import { NetworkLimits } from "../types/network_settings";
 import { HttpError } from "./error";
 import { logger } from "./logger";
+import { DEFAULT_TESTNET_RPC_URL } from "./stellarLedger";
 
 const LEDGER_ENTRY_KEY_XDRS = [
   "AAAACAAAAAA=", // contract_max_size_bytes
@@ -63,13 +64,6 @@ export type StellarNetworkConfig = {
    */
   rpcUrl?: string;
 };
-
-/**
- * The RPC URL a testnet request falls back to when `rpc_url` is missing or
- * names no allowlisted testnet host. Also the first testnet entry in
- * PUBLIC_RPC_URLS below — the fallback must itself be allowlisted.
- */
-export const DEFAULT_TESTNET_RPC_URL = "https://soroban-testnet.stellar.org";
 
 /**
  * Vetted, publicly accessible Stellar RPC URLs, keyed by network passphrase.
@@ -243,11 +237,11 @@ export class StellarNetworkConfigService {
     try {
       deploymentPassphrase = Env.networkPassphrase;
     } catch (err) {
-      // The controller logs every 5xx as a misconfiguration.
-      throw new HttpError(
-        `Deployment misconfigured: ${(err as Error).message}`,
-        500,
-      );
+      // The env error message names the deployment's config value, so keep it
+      // in the server logs only and return a generic body to the caller. The
+      // controller logs every 5xx as a misconfiguration.
+      logger.error({ err }, "NETWORK_PASSPHRASE is misconfigured");
+      throw new HttpError("Deployment misconfigured", 500);
     }
 
     if (deploymentPassphrase !== expected) {

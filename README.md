@@ -227,15 +227,15 @@ README, and refer to `Makefile` for the current target list.
 
 `curl http://localhost:3000/api/contract/{contract_id}/keys`
 
-`curl "http://localhost:3000/api/network_limits?network=mainnet&rpc_url=https://mainnet.sorobanrpc.com"`
+`curl "http://localhost:3000/api/network_limits?network=testnet&rpc_url=https://soroban-testnet.stellar.org"`
 
 - `network` is **required**: `mainnet` or `testnet` — the network the caller
   has selected (in the Laboratory UI, the network toggle).
 - `rpc_url` is **required** for mainnet and must be one of the vetted public RPC
   providers in `PUBLIC_RPC_URLS` (`src/utils/stellarNetworkConfig.ts`); anything
   else is rejected with a `400`.
-- `rpc_url` is **optional** for testnet. A missing, non-https, or
-  non-allowlisted value falls back to the SDF testnet RPC
+- `rpc_url` is **optional** for testnet. A missing value, an `http://` URL, or an
+  `https://` URL not on the testnet allowlist falls back to the SDF testnet RPC
   (`https://soroban-testnet.stellar.org`).
 - **The two must agree.** Each allowlisted URL belongs to exactly one network, so
   a mainnet `rpc_url` sent with `network=testnet` is rejected with a `400` naming
